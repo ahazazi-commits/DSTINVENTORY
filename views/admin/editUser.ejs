@@ -1,0 +1,33 @@
+<section>
+  <h2>Edit User: <%= user.username %></h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/admin/users/<%= user.username %>?_method=PUT" method="post">
+    <div>
+      <label>Username</label>
+      <input type="text" value="<%= user.username %>" disabled />
+    </div>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="<%= user.name %>" />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Leave blank to keep current password" />
+    </div>
+    <% if (user.role !== 'superadmin') { %>
+      <div>
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          <option value="guest" <%= user.role === 'guest' ? 'selected' : '' %>>Guest</option>
+          <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Admin</option>
+        </select>
+      </div>
+    <% } else { %>
+      <p>Superadmin role cannot be changed here.</p>
+    <% } %>
+    <button type="submit">Save Changes</button>
+  </form>
+  <a href="/admin/users">Back to user list</a>
+</section>

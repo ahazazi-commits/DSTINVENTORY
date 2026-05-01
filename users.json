@@ -1,0 +1,32 @@
+[
+  {
+    "username": "admin",
+    "password": "admin",
+    "role": "superadmin",
+    "name": "Admin"
+  },
+  {
+    "username": "guest",
+    "password": "guest",
+    "role": "guest",
+    "name": "Guest"
+  },
+  {
+    "username": "AZFAR",
+    "password": "AZFAR",
+    "role": "admin",
+    "name": "AZFAR"
+  },
+  {
+    "username": "Amar",
+    "password": "Airasia123",
+    "role": "admin",
+    "name": "Amar"
+  },
+  {
+    "username": "kuganpoongavanam",
+    "password": "Gloryglorym@nutd04",
+    "role": "guest",
+    "name": "Kugan P"
+  }
+]

@@ -1,0 +1,51 @@
+<section>
+  <h2>Add Item to Cupboard</h2>
+  <form action="/cupboards" method="post">
+    <div>
+      <label for="cupboardId">Cupboard</label>
+      <select id="cupboardId" name="cupboardId" required>
+        <% cupboards.forEach((cupboard) => { %>
+          <option value="<%= cupboard.id %>"><%= cupboard.label %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div>
+      <label for="itemName">Item Name</label>
+      <input type="text" id="itemName" name="itemName" required />
+    </div>
+    <div>
+      <label for="itemType">Item Type</label>
+      <select id="itemType" name="itemType" required>
+        <option value="Laptop">Laptop</option>
+        <option value="Peripherals">Peripherals</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="itemNo">No</label>
+      <input type="text" id="itemNo" name="itemNo" />
+    </div>
+    <div>
+      <label for="itemModel">Model</label>
+      <input type="text" id="itemModel" name="itemModel" />
+    </div>
+    <div>
+      <label for="itemHostname">Hostname</label>
+      <input type="text" id="itemHostname" name="itemHostname" />
+    </div>
+    <div>
+      <label for="itemEntity">Entity</label>
+      <input type="text" id="itemEntity" name="itemEntity" />
+    </div>
+    <div>
+      <label for="assetTag">Asset Tag</label>
+      <input type="text" id="assetTag" name="assetTag" />
+    </div>
+    <div>
+      <label for="serialNumber">Serial Number</label>
+      <input type="text" id="serialNumber" name="serialNumber" />
+    </div>
+    <button type="submit">Add Item</button>
+  </form>
+  <a href="/cupboards">Back to list</a>
+</section>

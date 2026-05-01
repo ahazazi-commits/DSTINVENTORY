@@ -1,0 +1,29 @@
+<section>
+  <h2>Upload CSV to Cupboard</h2>
+  <p>Upload a CSV file to add multiple items to a cupboard. The CSV should have columns: No, Model, Hostname, Type, Serial Number, Asset Tag, Entity.</p>
+
+  <form action="/cupboards/upload" method="post" enctype="multipart/form-data">
+    <label for="cupboardId">Select Cupboard:</label>
+    <select name="cupboardId" id="cupboardId" required>
+      <option value="">-- Choose Cupboard --</option>
+      <% cupboards.forEach((cupboard) => { %>
+        <option value="<%= cupboard.id %>"><%= cupboard.label %></option>
+      <% }); %>
+    </select>
+
+    <label for="csvFile">CSV File:</label>
+    <input type="file" name="csvFile" id="csvFile" accept=".csv" required>
+    <p class="note">Use this button to select a CSV file from your computer. If your CSV is stored in Google Drive, download it locally first or use a synced drive folder.</p>
+
+    <button type="submit">Upload and Add Items</button>
+  </form>
+
+  <h3>CSV Format Example:</h3>
+  <pre>
+No,Model,Hostname,Type,Serial Number,Asset Tag,Entity
+A-1,Peripherals Kit,PER-KIT-01,Peripherals,SN-PER-001,PER-001,IT
+B-1,Deployment Laptop,LAP-B1,Laptop,SN-LAP-101,LAP-101,Deployment
+  </pre>
+
+  <a href="/cupboards">Back to Cupboards</a>
+</section>

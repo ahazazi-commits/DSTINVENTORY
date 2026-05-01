@@ -1,0 +1,45 @@
+<section>
+  <h2>Cupboards</h2>
+  <% if (currentUser && currentUser.role !== 'admin' && currentUser.role !== 'superadmin') { %>
+    <p class="notice">Log in with admin/admin to add items or generate reports.</p>
+  <% } %>
+  <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+    <a href="/cupboards/new">Add Item</a>
+    <a href="/cupboards/upload" style="margin-left: 1rem">Upload CSV</a>
+    <a href="/cupboards/reports" style="margin-left: 1rem">Generate Report</a>
+  <% } %>
+  <% if (currentUser && currentUser.role === 'superadmin') { %>
+    <div style="margin: 1rem 0; padding: 1rem; background: #FFE5E5; border: 1px solid #D72828;">
+      <strong>Superadmin Dashboard:</strong>
+      <a href="/admin/users" style="margin-left: 1rem">Manage Users</a>
+    </div>
+  <% } %>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Items</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cupboards.forEach((cupboard) => { %>
+        <tr>
+          <td><%= cupboard.id %></td>
+          <td><a href="/cupboards/<%= cupboard.id %>"><%= cupboard.label %></a></td>
+          <td><%= cupboard.items.length %></td>
+          <td>
+            <a href="/cupboards/<%= cupboard.id %>">View</a>
+            <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+              | <a href="/cupboards/<%= cupboard.id %>/edit">Edit</a>
+              <form action="/cupboards/<%= cupboard.id %>?_method=DELETE" method="post" style="display:inline">
+                <button type="submit">Delete</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>

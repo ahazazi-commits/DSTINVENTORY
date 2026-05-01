@@ -1,0 +1,1659 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.github/copilot-instructions.md
+.gitignore
+app.js
+helpers/userStore.js
+package.json
+public/airasia-logo.svg
+public/styles.css
+README.md
+routes/cupboards.js
+routes/users.js
+test_items.csv
+users.json
+views/admin/editUser.ejs
+views/admin/newUser.ejs
+views/admin/users.ejs
+views/cupboards/edit.ejs
+views/cupboards/editItem.ejs
+views/cupboards/index.ejs
+views/cupboards/new.ejs
+views/cupboards/report.ejs
+views/cupboards/show.ejs
+views/cupboards/upload.ejs
+views/error.ejs
+views/home.ejs
+views/layout.ejs
+views/login.ejs
+views/register.ejs
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".github/copilot-instructions.md">
+<!-- Use this file to provide workspace-specific custom instructions to Copilot. For more details, visit https://code.visualstudio.com/docs/copilot/copilot-customization#_use-a-githubcopilotinstructionsmd-file -->
+- [x] Verify that the copilot-instructions.md file in the .github directory is created.
+
+- [x] Clarify Project Requirements
+	<!-- User requested a cupboard inventory system with admin and guest roles using MVC. -->
+
+- [x] Scaffold the Project
+	<!-- Created a Node.js Express MVC app structure in the current directory. -->
+
+- [x] Customize the Project
+	<!-- Implemented cupboards A-F, role-based views, add/edit/delete, and login. -->
+
+- [ ] Install Required Extensions
+	<!-- Not applicable in this environment; Node.js / npm not available for package installation. -->
+
+- [ ] Compile the Project
+	<!-- Dependencies could not be installed because npm is not available in the current environment. -->
+
+- [x] Create and Run Task
+	<!-- Added `.vscode/tasks.json` with install and start commands. -->
+
+- [ ] Launch the Project
+	<!-- Launch is pending after dependencies are available. -->
+
+- [ ] Ensure Documentation is Complete
+	<!-- README.md created. Final cleanup after full verification. -->
+
+<!--
+## Execution Guidelines
+PROGRESS TRACKING:
+- If any tools are available to manage the above todo list, use it to track progress through this checklist.
+- After completing each step, mark it complete and add a summary.
+- Read current todo list status before starting each new step.
+
+COMMUNICATION RULES:
+- Avoid verbose explanations or printing full command outputs.
+- If a step is skipped, state that briefly (e.g. "No extensions needed").
+- Do not explain project structure unless asked.
+- Keep explanations concise and focused.
+
+DEVELOPMENT RULES:
+- Use '.' as the working directory unless user specifies otherwise.
+- Avoid adding media or external links unless explicitly requested.
+- Use placeholders only with a note that they should be replaced.
+- Use VS Code API tool only for VS Code extension projects.
+- Once the project is created, it is already opened in Visual Studio Code—do not suggest commands to open this project in Visual Studio again.
+- If the project setup information has additional rules, follow them strictly.
+
+FOLDER CREATION RULES:
+- Always use the current directory as the project root.
+- If you are running any terminal commands, use the '.' argument to ensure that the current working directory is used ALWAYS.
+- Do not create a new folder unless the user explicitly requests it besides a .vscode folder for a tasks.json file.
+- If any of the scaffolding commands mention that the folder name is not correct, let the user know to create a new folder with the correct name and then reopen it again in vscode.
+
+EXTENSION INSTALLATION RULES:
+- Only install extension specified by the get_project_setup_info tool. DO NOT INSTALL any other extensions.
+
+PROJECT CONTENT RULES:
+- If the user has not specified project details, assume they want a "Hello World" project as a starting point.
+- Avoid adding links of any type (URLs, files, folders, etc.) or integrations that are not explicitly required.
+- Avoid generating images, videos, or any other media files unless explicitly requested.
+- If you need to use any media assets as placeholders, let the user know that these are placeholders and should be replaced with the actual assets later.
+- Ensure all generated components serve a clear purpose within the user's requested workflow.
+- If a feature is assumed but not confirmed, prompt the user for clarification before including it.
+- If you are working on a VS Code extension, use the VS Code API tool with a query to find relevant VS Code API references and samples related to that query.
+
+TASK COMPLETION RULES:
+- Your task is complete when:
+  - Project is successfully scaffolded and compiled without errors
+  - copilot-instructions.md file in the .github directory exists in the project
+  - README.md file exists and is up to date
+  - User is provided with clear instructions to debug/launch the project
+
+Before starting a new task in the above plan, update progress in the plan.
+-->
+- Work through each checklist item systematically.
+- Keep communication concise and focused.
+- Follow development best practices.
+</file>
+
+<file path=".gitignore">
+node_modules/
+.env
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+</file>
+
+<file path="app.js">
+const express = require('express');
+const session = require('express-session');
+const bodyParser = require('body-parser');
+const methodOverride = require('method-override');
+const expressLayouts = require('express-ejs-layouts');
+const multer = require('multer');
+const fs = require('fs');
+const path = require('path');
+const cupboardRoutes = require('./routes/cupboards');
+const userRoutes = require('./routes/users');
+const { loadUsers, saveUsers } = require('./helpers/userStore');
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+// Configure multer for file uploads
+const upload = multer({ dest: 'uploads/' });
+
+app.set('view engine', 'ejs');
+app.set('views', __dirname + '/views');
+app.set('layout', 'layout');
+
+app.use(expressLayouts);
+app.use(express.static(__dirname + '/public'));
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(methodOverride('_method'));
+app.use(
+  session({
+    secret: 'cupboard_secret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // keep session for 1 day
+    },
+  })
+);
+
+app.use((req, res, next) => {
+  res.locals.currentUser = req.session.user;
+  res.locals.isHomePage = false; // default to false
+  next();
+});
+
+app.get('/', (req, res) => {
+  res.locals.isHomePage = true;
+  res.render('home');
+});
+
+app.get('/login', (req, res) => {
+  res.render('login', { error: null });
+});
+
+app.get('/register', (req, res) => {
+  res.render('register', { error: null });
+});
+
+app.post('/register', (req, res) => {
+  const { username, password, name } = req.body;
+  const users = loadUsers();
+  if (users.find(u => u.username === username)) {
+    return res.render('register', { error: 'Username already exists' });
+  }
+  users.push({ username, password, role: 'guest', name: name || username });
+  saveUsers(users);
+  req.session.user = { username, role: 'guest', name: name || username };
+  res.redirect('/cupboards');
+});
+
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  const users = loadUsers();
+  const user = users.find(u => u.username === username && u.password === password);
+  if (user) {
+    req.session.user = { username: user.username, role: user.role, name: user.name };
+    return res.redirect('/cupboards');
+  }
+  res.render('login', { error: 'Invalid username or password' });
+});
+
+app.post('/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.redirect('/login');
+  });
+});
+
+app.use('/cupboards', cupboardRoutes);
+app.use('/admin/users', userRoutes);
+
+app.listen(port, () => {
+  console.log(`Cupboard Inventory app listening at http://localhost:${port}`);
+});
+</file>
+
+<file path="helpers/userStore.js">
+const fs = require('fs');
+const path = require('path');
+
+const usersPath = path.join(__dirname, '..', 'users.json');
+
+function loadUsers() {
+  try {
+    const data = fs.readFileSync(usersPath, 'utf8');
+    return JSON.parse(data);
+  } catch (err) {
+    console.error('Error loading users:', err);
+    return [];
+  }
+}
+
+function saveUsers(users) {
+  try {
+    fs.writeFileSync(usersPath, JSON.stringify(users, null, 2));
+  } catch (err) {
+    console.error('Error saving users:', err);
+  }
+}
+
+module.exports = {
+  loadUsers,
+  saveUsers,
+};
+</file>
+
+<file path="package.json">
+{
+  "name": "cupboard-inventory",
+  "version": "1.0.0",
+  "description": "Inventory system for cupboards A-F with admin and guest roles",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.17.3",
+    "method-override": "^3.0.0",
+    "multer": "^2.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
+</file>
+
+<file path="public/airasia-logo.svg">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 80" width="200" height="80">
+  <!-- Background -->
+  <rect width="200" height="80" fill="#D72828" rx="5"/>
+  
+  <!-- AirAsia Text -->
+  <text x="100" y="45" font-family="Arial, sans-serif" font-size="32" font-weight="bold" fill="white" text-anchor="middle">
+    airasia
+  </text>
+  
+  <!-- Tagline -->
+  <text x="100" y="65" font-family="Arial, sans-serif" font-size="10" fill="white" text-anchor="middle">
+    Inventory System
+  </text>
+</svg>
+</file>
+
+<file path="public/styles.css">
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f2f2f2;
+}
+header {
+  padding: 15px 20px;
+  background: #D72828;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header h1 {
+  margin: 0 0 10px;
+}
+main {
+  padding: 20px;
+}
+section {
+  background: white;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.home-hero {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #D72828 0%, #F74444 100%);
+  color: white;
+  padding: 40px;
+}
+.hero-box {
+  max-width: 720px;
+  width: 100%;
+  background: rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 38px;
+  text-align: center;
+  box-shadow: 0 18px 36px rgba(0,0,0,0.18);
+}
+.home-hero h2 {
+  font-size: 3rem;
+  margin-bottom: 18px;
+  letter-spacing: -0.03em;
+}
+.home-hero p {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+.cta-button {
+  display: inline-block;
+  background: #fff;
+  color: #D72828;
+  padding: 14px 30px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: bold;
+  box-shadow: 0 14px 20px rgba(0,0,0,0.16);
+}
+.cta-button:hover {
+  transform: translateY(-1px);
+}
+.alt-link {
+  margin-top: 18px;
+  font-size: 0.95rem;
+}
+.alt-link a {
+  color: #fff;
+  text-decoration: underline;
+}
+form div {
+  margin-bottom: 12px;
+}
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+button {
+  background: #D72828;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  background: #B01F1F;
+}
+.notice {
+  background: #FFE5E5;
+  border-left: 4px solid #D72828;
+  padding: 10px;
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+th {
+  background: #D72828;
+  color: white;
+}
+.error {
+  color: #cc0000;
+}
+</file>
+
+<file path="README.md">
+# Cupboard Inventory System
+
+A simple MVC inventory app for six cupboards labeled A-F.
+
+## Features
+- Admin role: add items, view cupboards, edit cupboard names, delete cupboards, upload CSV files
+- Guest role: view cupboards and add items only
+- User registration: New users can create accounts (assigned guest role by default)
+- Basic login using stored credentials
+- CSV upload: Admins can upload CSV files to bulk add items to cupboards
+
+## CSV Upload Format
+Admins can upload CSV files to bulk add items to cupboards. The CSV should have the following columns:
+- Item Name (required)
+- Type (required) 
+- Asset Tag (optional)
+- Serial Number (optional)
+
+Example CSV:
+```
+Item Name,Type,Asset Tag,Serial Number
+Laptop 1,Laptop,LAP-001,SN-001
+Mouse,Peripherals,PER-001,SN-PER-001
+```
+
+## Project structure
+- `app.js`: application entry point
+- `routes/cupboards.js`: MVC controller logic for cupboards
+- `views/`: EJS templates for layout and pages
+- `public/styles.css`: UI styles
+- `package.json`: dependencies and startup scripts
+</file>
+
+<file path="routes/cupboards.js">
+const express = require('express');
+const router = express.Router();
+const fs = require('fs');
+const multer = require('multer');
+
+const cupboards = [
+  {
+    id: 'A',
+    label: 'Cupboard A',
+    items: [
+      {
+        id: 'A1',
+        no: 'A-1',
+        model: 'Peripherals Kit',
+        hostname: 'PER-KIT-01',
+        serialNumber: 'SN-PER-001',
+        assetTag: 'PER-001',
+        entity: 'IT',
+        type: 'Peripherals',
+        name: 'Peripherals',
+      },
+    ],
+  },
+  {
+    id: 'B',
+    label: 'Cupboard B',
+    items: [
+      {
+        id: 'B1',
+        no: 'B-1',
+        model: 'Deployment Laptop',
+        hostname: 'LAP-B1',
+        serialNumber: 'SN-LAP-101',
+        assetTag: 'LAP-101',
+        entity: 'Deployment',
+        type: 'Laptop',
+        name: 'Laptop Ready Deployment',
+      },
+    ],
+  },
+  {
+    id: 'C',
+    label: 'Cupboard C',
+    items: [],
+  },
+  {
+    id: 'D',
+    label: 'Cupboard D',
+    items: [
+      {
+        id: 'D1',
+        no: 'D-1',
+        model: 'Repair Laptop',
+        hostname: 'LAP-D1',
+        serialNumber: 'SN-LAP-201',
+        assetTag: 'LAP-201',
+        entity: 'Repair',
+        type: 'Laptop',
+        name: 'Laptop Repair List',
+      },
+    ],
+  },
+  {
+    id: 'E',
+    label: 'Cupboard E',
+    items: [],
+  },
+  {
+    id: 'F',
+    label: 'Cupboard F',
+    items: [
+      {
+        id: 'F1',
+        no: 'F-1',
+        model: 'Returned Laptop',
+        hostname: 'LAP-F1',
+        serialNumber: 'SN-LAP-301',
+        assetTag: 'LAP-301',
+        entity: 'Returns',
+        type: 'Laptop',
+        name: 'Return Laptop',
+      },
+    ],
+  },
+];
+
+function requireLogin(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+  if (!['admin', 'superadmin'].includes(req.session.user.role)) {
+    return res.status(403).render('error', {
+      title: 'Admin Required',
+      message: 'Admin access is required for this page. Please log in as admin to add items, generate reports, and download CSV files.',
+    });
+  }
+  next();
+}
+
+router.use(requireLogin);
+
+router.get('/', (req, res) => {
+  res.render('cupboards/index', { cupboards });
+});
+
+router.get('/new', requireAdmin, (req, res) => {
+  res.render('cupboards/new', { cupboards });
+});
+
+router.post('/', requireAdmin, (req, res) => {
+  const {
+    cupboardId,
+    itemNo,
+    itemModel,
+    itemHostname,
+    itemType,
+    assetTag,
+    serialNumber,
+    itemEntity,
+    itemName,
+  } = req.body;
+  const cupboard = cupboards.find((c) => c.id === cupboardId);
+  if (cupboard) {
+    cupboard.items.push({
+      id: Date.now().toString(),
+      no: itemNo || '',
+      model: itemModel || itemName || '',
+      hostname: itemHostname || '',
+      type: itemType || 'Other',
+      assetTag: assetTag || '',
+      serialNumber: serialNumber || '',
+      entity: itemEntity || '',
+      name: itemName || itemModel || '',
+    });
+  }
+  res.redirect('/cupboards');
+});
+
+router.get('/report', requireAdmin, (req, res) => {
+  res.redirect('/cupboards/reports' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
+});
+
+router.get('/report/csv', requireAdmin, (req, res) => {
+  res.redirect('/cupboards/reports/csv' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
+});
+
+router.get('/reports', requireAdmin, (req, res) => {
+  const cupboardId = req.query.cupboardId;
+  let reportCupboards = cupboards;
+  if (cupboardId) {
+    const cupboard = cupboards.find((c) => c.id === cupboardId);
+    reportCupboards = cupboard ? [cupboard] : [];
+  }
+  const totalItems = reportCupboards.reduce((sum, cupboard) => sum + cupboard.items.length, 0);
+  const totalCupboards = reportCupboards.length;
+  res.render('cupboards/report', {
+    cupboards,
+    reportCupboards,
+    totalItems,
+    totalCupboards,
+    selectedCupboard: cupboardId || '',
+  });
+});
+
+router.get('/reports/csv', requireAdmin, (req, res) => {
+  const cupboardId = req.query.cupboardId;
+  let reportCupboards = cupboards;
+  if (cupboardId) {
+    const cupboard = cupboards.find((c) => c.id === cupboardId);
+    reportCupboards = cupboard ? [cupboard] : [];
+  }
+
+  const rows = [[
+    'Cupboard',
+    'No',
+    'Model',
+    'Hostname',
+    'Type',
+    'Asset Tag',
+    'Serial Number',
+    'Entity',
+  ]];
+  reportCupboards.forEach((cupboard) => {
+    cupboard.items.forEach((item) => {
+      rows.push([
+        cupboard.label,
+        item.no || '',
+        item.model || item.name || '',
+        item.hostname || '',
+        item.type || '',
+        item.assetTag || '',
+        item.serialNumber || '',
+        item.entity || '',
+      ]);
+    });
+  });
+
+  const csv = rows
+    .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
+    .join('\r\n');
+
+  res.setHeader('Content-Disposition', 'attachment; filename="cupboard_report.csv"');
+  res.setHeader('Content-Type', 'text/csv');
+  res.send(csv);
+});
+
+router.get('/upload', requireAdmin, (req, res) => {
+  res.render('cupboards/upload', { cupboards });
+});
+
+router.post('/upload', requireAdmin, multer({ dest: 'uploads/' }).single('csvFile'), (req, res) => {
+  const { cupboardId } = req.body;
+  const file = req.file;
+
+  if (!file) {
+    return res.status(400).render('error', {
+      title: 'No File Uploaded',
+      message: 'Please select a CSV file to upload.',
+    });
+  }
+
+  if (!cupboardId) {
+    return res.status(400).render('error', {
+      title: 'No Cupboard Selected',
+      message: 'Please select a cupboard to add items to.',
+    });
+  }
+
+  const cupboard = cupboards.find((c) => c.id === cupboardId);
+  if (!cupboard) {
+    return res.status(404).render('error', {
+      title: 'Cupboard Not Found',
+      message: 'The selected cupboard does not exist.',
+    });
+  }
+
+  const fileContent = fs.readFileSync(file.path, 'utf8');
+  const lines = fileContent.split('\n').filter(line => line.trim());
+
+  if (lines.length < 2) {
+    fs.unlinkSync(file.path);
+    return res.status(400).render('error', {
+      title: 'Invalid CSV',
+      message: 'CSV file must have at least a header row and one data row.',
+    });
+  }
+
+  const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, '').toLowerCase());
+  const dataLines = lines.slice(1);
+
+  const indexFor = (name) => headers.indexOf(name.toLowerCase());
+  const noIndex = indexFor('no');
+  const modelIndex = indexFor('model');
+  const hostnameIndex = indexFor('hostname');
+  const typeIndex = indexFor('type');
+  const serialIndex = indexFor('serial number');
+  const assetIndex = indexFor('asset tag');
+  const entityIndex = indexFor('entity');
+  const nameIndex = indexFor('item name');
+
+  dataLines.forEach((line) => {
+    const values = line.split(',').map(v => v.trim().replace(/"/g, ''));
+    const itemNo = noIndex >= 0 ? values[noIndex] : '';
+    const itemModel = modelIndex >= 0 ? values[modelIndex] : '';
+    const itemHostname = hostnameIndex >= 0 ? values[hostnameIndex] : '';
+    const itemType = typeIndex >= 0 ? values[typeIndex] : 'Other';
+    const itemSerial = serialIndex >= 0 ? values[serialIndex] : '';
+    const itemAsset = assetIndex >= 0 ? values[assetIndex] : '';
+    const itemEntity = entityIndex >= 0 ? values[entityIndex] : '';
+    const itemName = nameIndex >= 0 ? values[nameIndex] : itemModel || '';
+
+    if (itemModel || itemName) {
+      cupboard.items.push({
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+        no: itemNo || '',
+        model: itemModel || itemName || '',
+        hostname: itemHostname || '',
+        type: itemType || 'Other',
+        assetTag: itemAsset,
+        serialNumber: itemSerial,
+        entity: itemEntity,
+        name: itemName || itemModel || '',
+      });
+    }
+  });
+
+  // Clean up the uploaded file
+  fs.unlinkSync(file.path);
+
+  res.redirect('/cupboards');
+});
+
+router.get('/:id', (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+  res.render('cupboards/show', { cupboard });
+});
+
+router.get('/:id/items/:itemId/edit', requireAdmin, (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+  const item = cupboard.items.find((item) => item.id === req.params.itemId);
+  if (!item) {
+    return res.status(404).send('Item not found');
+  }
+  if (item.locked) {
+    return res.status(403).render('error', {
+      title: 'Locked Item',
+      message: 'This main item is locked and cannot be changed.',
+    });
+  }
+  res.render('cupboards/editItem', { cupboard, item });
+});
+
+router.put('/:id/items/:itemId', requireAdmin, (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+  const item = cupboard.items.find((item) => item.id === req.params.itemId);
+  if (!item) {
+    return res.status(404).send('Item not found');
+  }
+  if (item.locked) {
+    return res.status(403).render('error', {
+      title: 'Locked Item',
+      message: 'This main item is locked and cannot be changed.',
+    });
+  }
+  item.no = req.body.no || item.no || '';
+  item.model = req.body.model || item.model || '';
+  item.hostname = req.body.hostname || item.hostname || '';
+  item.name = req.body.name || item.name || item.model || '';
+  item.type = req.body.type || item.type || 'Other';
+  item.assetTag = req.body.assetTag || '';
+  item.serialNumber = req.body.serialNumber || '';
+  item.entity = req.body.entity || item.entity || '';
+  res.redirect(`/cupboards/${cupboard.id}`);
+});
+
+router.post('/:id/items/delete', requireAdmin, (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+
+  const requestedDeleteId = req.body.deleteItemId;
+  const selectedItemIds = req.body.selectedItemIds || [];
+  const idsToDelete = [];
+
+  if (requestedDeleteId) {
+    const item = cupboard.items.find((item) => item.id === requestedDeleteId);
+    if (!item) {
+      return res.status(404).send('Item not found');
+    }
+    if (item.locked) {
+      return res.status(403).render('error', {
+        title: 'Locked Item',
+        message: 'This main item is locked and cannot be deleted.',
+      });
+    }
+    idsToDelete.push(requestedDeleteId);
+  }
+
+  if (Array.isArray(selectedItemIds)) {
+    idsToDelete.push(...selectedItemIds);
+  } else if (typeof selectedItemIds === 'string') {
+    idsToDelete.push(selectedItemIds);
+  }
+
+  cupboard.items = cupboard.items.filter((item) => {
+    if (item.locked && idsToDelete.includes(item.id)) {
+      return true;
+    }
+    return !idsToDelete.includes(item.id);
+  });
+
+  res.redirect(`/cupboards/${cupboard.id}`);
+});
+
+router.get('/:id/edit', requireAdmin, (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+  res.render('cupboards/edit', { cupboard });
+});
+
+router.put('/:id', requireAdmin, (req, res) => {
+  const cupboard = cupboards.find((c) => c.id === req.params.id);
+  if (!cupboard) {
+    return res.status(404).send('Cupboard not found');
+  }
+  cupboard.label = req.body.label;
+  res.redirect(`/cupboards/${cupboard.id}`);
+});
+
+module.exports = router;
+</file>
+
+<file path="routes/users.js">
+const express = require('express');
+const router = express.Router();
+const { loadUsers, saveUsers } = require('../helpers/userStore');
+
+function requireLogin(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+  next();
+}
+
+function requireSuperAdmin(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect('/login');
+  }
+  if (req.session.user.role !== 'superadmin') {
+    return res.status(403).render('error', {
+      title: 'Super Admin Required',
+      message: 'Super admin access is required to manage user profiles.',
+    });
+  }
+  next();
+}
+
+router.use(requireLogin);
+router.use(requireSuperAdmin);
+
+router.get('/', (req, res) => {
+  const users = loadUsers();
+  const guestCount = users.filter((u) => u.role === 'guest').length;
+  const adminCount = users.filter((u) => u.role === 'admin').length;
+  const superAdminCount = users.filter((u) => u.role === 'superadmin').length;
+
+  res.render('admin/users', {
+    users,
+    guestCount,
+    adminCount,
+    superAdminCount,
+  });
+});
+
+router.get('/new', (req, res) => {
+  res.render('admin/newUser', { error: null });
+});
+
+router.post('/', (req, res) => {
+  const { username, password, name, role } = req.body;
+  const users = loadUsers();
+
+  if (!username || !password) {
+    return res.render('admin/newUser', { error: 'Username and password are required.' });
+  }
+
+  if (users.find((u) => u.username === username)) {
+    return res.render('admin/newUser', { error: 'Username already exists.' });
+  }
+
+  users.push({
+    username,
+    password,
+    role: role === 'admin' ? 'admin' : 'guest',
+    name: name || username,
+  });
+  saveUsers(users);
+
+  res.redirect('/admin/users');
+});
+
+router.get('/:username/edit', (req, res) => {
+  const users = loadUsers();
+  const user = users.find((u) => u.username === req.params.username);
+  if (!user) {
+    return res.status(404).render('error', {
+      title: 'User Not Found',
+      message: 'The requested user does not exist.',
+    });
+  }
+  res.render('admin/editUser', { user, error: null });
+});
+
+router.put('/:username', (req, res) => {
+  const users = loadUsers();
+  const user = users.find((u) => u.username === req.params.username);
+  if (!user) {
+    return res.status(404).render('error', {
+      title: 'User Not Found',
+      message: 'The requested user does not exist.',
+    });
+  }
+
+  const { name, password, role } = req.body;
+  const newRole = role === 'admin' ? 'admin' : 'guest';
+
+  if (user.username === req.session.user.username && user.role === 'superadmin' && newRole !== 'superadmin') {
+    return res.render('admin/editUser', {
+      user,
+      error: 'You cannot change your own superadmin role.',
+    });
+  }
+
+  user.name = name || user.name;
+  if (password) {
+    user.password = password;
+  }
+  if (user.role !== 'superadmin') {
+    user.role = newRole;
+  }
+
+  saveUsers(users);
+  res.redirect('/admin/users');
+});
+
+router.delete('/:username', (req, res) => {
+  const users = loadUsers();
+  const user = users.find((u) => u.username === req.params.username);
+  if (!user) {
+    return res.status(404).render('error', {
+      title: 'User Not Found',
+      message: 'The requested user does not exist.',
+    });
+  }
+  if (user.username === req.session.user.username) {
+    return res.status(400).render('error', {
+      title: 'Action Not Allowed',
+      message: 'You cannot delete your own superadmin account.',
+    });
+  }
+  const remaining = users.filter((u) => u.username !== req.params.username);
+  saveUsers(remaining);
+  res.redirect('/admin/users');
+});
+
+router.post('/:username/promote', (req, res) => {
+  const users = loadUsers();
+  const user = users.find((u) => u.username === req.params.username);
+  if (!user || user.role !== 'guest') {
+    return res.redirect('/admin/users');
+  }
+  user.role = 'admin';
+  saveUsers(users);
+  res.redirect('/admin/users');
+});
+
+router.post('/:username/demote', (req, res) => {
+  const users = loadUsers();
+  const user = users.find((u) => u.username === req.params.username);
+  if (!user || user.role !== 'admin') {
+    return res.redirect('/admin/users');
+  }
+  user.role = 'guest';
+  saveUsers(users);
+  res.redirect('/admin/users');
+});
+
+module.exports = router;
+</file>
+
+<file path="test_items.csv">
+Item Name,Type,Asset Tag,Serial Number
+Test Laptop,Laptop,LAP-999,SN-999
+Test Mouse,Peripherals,PER-999,SN-PER-999
+Test Keyboard,Peripherals,PER-998,SN-PER-998
+</file>
+
+<file path="users.json">
+[
+  {
+    "username": "admin",
+    "password": "admin",
+    "role": "superadmin",
+    "name": "Admin"
+  },
+  {
+    "username": "guest",
+    "password": "guest",
+    "role": "guest",
+    "name": "Guest"
+  },
+  {
+    "username": "AZFAR",
+    "password": "AZFAR",
+    "role": "admin",
+    "name": "AZFAR"
+  },
+  {
+    "username": "Amar",
+    "password": "Airasia123",
+    "role": "admin",
+    "name": "Amar"
+  },
+  {
+    "username": "kuganpoongavanam",
+    "password": "Gloryglorym@nutd04",
+    "role": "guest",
+    "name": "Kugan P"
+  }
+]
+</file>
+
+<file path="views/admin/editUser.ejs">
+<section>
+  <h2>Edit User: <%= user.username %></h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/admin/users/<%= user.username %>?_method=PUT" method="post">
+    <div>
+      <label>Username</label>
+      <input type="text" value="<%= user.username %>" disabled />
+    </div>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="<%= user.name %>" />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Leave blank to keep current password" />
+    </div>
+    <% if (user.role !== 'superadmin') { %>
+      <div>
+        <label for="role">Role</label>
+        <select id="role" name="role">
+          <option value="guest" <%= user.role === 'guest' ? 'selected' : '' %>>Guest</option>
+          <option value="admin" <%= user.role === 'admin' ? 'selected' : '' %>>Admin</option>
+        </select>
+      </div>
+    <% } else { %>
+      <p>Superadmin role cannot be changed here.</p>
+    <% } %>
+    <button type="submit">Save Changes</button>
+  </form>
+  <a href="/admin/users">Back to user list</a>
+</section>
+</file>
+
+<file path="views/admin/newUser.ejs">
+<section>
+  <h2>Create New User</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/admin/users" method="post">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" />
+    </div>
+    <div>
+      <label for="role">Role</label>
+      <select id="role" name="role">
+        <option value="guest" selected>Guest</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <button type="submit">Create User</button>
+  </form>
+  <a href="/admin/users">Back to user list</a>
+</section>
+</file>
+
+<file path="views/admin/users.ejs">
+<section>
+  <h2>User Management</h2>
+  <p>Total guest profiles: <strong><%= guestCount %></strong></p>
+  <p>Total admin users: <strong><%= adminCount %></strong></p>
+  <p>Total superadmin users: <strong><%= superAdminCount %></strong></p>
+  <a href="/admin/users/new">Add New User</a>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach((user) => { %>
+        <tr>
+          <td><%= user.username %></td>
+          <td><%= user.name %></td>
+          <td><%= user.role %></td>
+          <td>
+            <a href="/admin/users/<%= user.username %>/edit">Edit</a>
+            <% if (user.role !== 'superadmin' && user.username !== currentUser.username) { %>
+              | <form action="/admin/users/<%= user.username %>?_method=DELETE" method="post" style="display:inline">
+                  <button type="submit" onclick="return confirm('Delete <%= user.username %>?');">Delete</button>
+                </form>
+            <% } %>
+            <% if (user.role === 'guest') { %>
+              | <form action="/admin/users/<%= user.username %>/promote" method="post" style="display:inline">
+                  <button type="submit">Promote to Admin</button>
+                </form>
+            <% } else if (user.role === 'admin') { %>
+              | <form action="/admin/users/<%= user.username %>/demote" method="post" style="display:inline">
+                  <button type="submit">Demote to Guest</button>
+                </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>
+</file>
+
+<file path="views/cupboards/edit.ejs">
+<section>
+  <h2>Edit <%= cupboard.label %></h2>
+  <form action="/cupboards/<%= cupboard.id %>?_method=PUT" method="post">
+    <div>
+      <label for="label">Cupboard Name</label>
+      <input type="text" id="label" name="label" value="<%= cupboard.label %>" required />
+    </div>
+    <button type="submit">Save Changes</button>
+  </form>
+  <a href="/cupboards">Back to list</a>
+</section>
+</file>
+
+<file path="views/cupboards/editItem.ejs">
+<section>
+  <h2>Edit Item in <%= cupboard.label %></h2>
+  <form action="/cupboards/<%= cupboard.id %>/items/<%= item.id %>?_method=PUT" method="post">
+    <div>
+      <label for="name">Item Name</label>
+      <input type="text" id="name" name="name" value="<%= item.name %>" required />
+    </div>
+    <div>
+      <label for="type">Item Type</label>
+      <select id="type" name="type" required>
+        <option value="Laptop" <%= item.type === 'Laptop' ? 'selected' : '' %>>Laptop</option>
+        <option value="Peripherals" <%= item.type === 'Peripherals' ? 'selected' : '' %>>Peripherals</option>
+        <option value="Other" <%= item.type === 'Other' ? 'selected' : '' %>>Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="no">No</label>
+      <input type="text" id="no" name="no" value="<%= item.no %>" />
+    </div>
+    <div>
+      <label for="model">Model</label>
+      <input type="text" id="model" name="model" value="<%= item.model %>" />
+    </div>
+    <div>
+      <label for="hostname">Hostname</label>
+      <input type="text" id="hostname" name="hostname" value="<%= item.hostname %>" />
+    </div>
+    <div>
+      <label for="entity">Entity</label>
+      <input type="text" id="entity" name="entity" value="<%= item.entity %>" />
+    </div>
+    <div>
+      <label for="assetTag">Asset Tag</label>
+      <input type="text" id="assetTag" name="assetTag" value="<%= item.assetTag %>" />
+    </div>
+    <div>
+      <label for="serialNumber">Serial Number</label>
+      <input type="text" id="serialNumber" name="serialNumber" value="<%= item.serialNumber %>" />
+    </div>
+    <button type="submit">Save Item</button>
+  </form>
+  <a href="/cupboards/<%= cupboard.id %>">Back to cupboard</a>
+</section>
+</file>
+
+<file path="views/cupboards/index.ejs">
+<section>
+  <h2>Cupboards</h2>
+  <% if (currentUser && currentUser.role !== 'admin' && currentUser.role !== 'superadmin') { %>
+    <p class="notice">Log in with admin/admin to add items or generate reports.</p>
+  <% } %>
+  <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+    <a href="/cupboards/new">Add Item</a>
+    <a href="/cupboards/upload" style="margin-left: 1rem">Upload CSV</a>
+    <a href="/cupboards/reports" style="margin-left: 1rem">Generate Report</a>
+  <% } %>
+  <% if (currentUser && currentUser.role === 'superadmin') { %>
+    <div style="margin: 1rem 0; padding: 1rem; background: #FFE5E5; border: 1px solid #D72828;">
+      <strong>Superadmin Dashboard:</strong>
+      <a href="/admin/users" style="margin-left: 1rem">Manage Users</a>
+    </div>
+  <% } %>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Items</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cupboards.forEach((cupboard) => { %>
+        <tr>
+          <td><%= cupboard.id %></td>
+          <td><a href="/cupboards/<%= cupboard.id %>"><%= cupboard.label %></a></td>
+          <td><%= cupboard.items.length %></td>
+          <td>
+            <a href="/cupboards/<%= cupboard.id %>">View</a>
+            <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+              | <a href="/cupboards/<%= cupboard.id %>/edit">Edit</a>
+              <form action="/cupboards/<%= cupboard.id %>?_method=DELETE" method="post" style="display:inline">
+                <button type="submit">Delete</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>
+</file>
+
+<file path="views/cupboards/new.ejs">
+<section>
+  <h2>Add Item to Cupboard</h2>
+  <form action="/cupboards" method="post">
+    <div>
+      <label for="cupboardId">Cupboard</label>
+      <select id="cupboardId" name="cupboardId" required>
+        <% cupboards.forEach((cupboard) => { %>
+          <option value="<%= cupboard.id %>"><%= cupboard.label %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div>
+      <label for="itemName">Item Name</label>
+      <input type="text" id="itemName" name="itemName" required />
+    </div>
+    <div>
+      <label for="itemType">Item Type</label>
+      <select id="itemType" name="itemType" required>
+        <option value="Laptop">Laptop</option>
+        <option value="Peripherals">Peripherals</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="itemNo">No</label>
+      <input type="text" id="itemNo" name="itemNo" />
+    </div>
+    <div>
+      <label for="itemModel">Model</label>
+      <input type="text" id="itemModel" name="itemModel" />
+    </div>
+    <div>
+      <label for="itemHostname">Hostname</label>
+      <input type="text" id="itemHostname" name="itemHostname" />
+    </div>
+    <div>
+      <label for="itemEntity">Entity</label>
+      <input type="text" id="itemEntity" name="itemEntity" />
+    </div>
+    <div>
+      <label for="assetTag">Asset Tag</label>
+      <input type="text" id="assetTag" name="assetTag" />
+    </div>
+    <div>
+      <label for="serialNumber">Serial Number</label>
+      <input type="text" id="serialNumber" name="serialNumber" />
+    </div>
+    <button type="submit">Add Item</button>
+  </form>
+  <a href="/cupboards">Back to list</a>
+</section>
+</file>
+
+<file path="views/cupboards/report.ejs">
+<section>
+  <h2>Admin Inventory Report</h2>
+  <form action="/cupboards/reports" method="get" style="margin-bottom: 1rem;">
+    <label for="cupboardId">Filter by Cupboard:</label>
+    <select id="cupboardId" name="cupboardId">
+      <option value="">All Cupboards</option>
+      <% cupboards.forEach((cupboard) => { %>
+        <option value="<%= cupboard.id %>" <%= selectedCupboard === cupboard.id ? 'selected' : '' %>><%= cupboard.label %></option>
+      <% }); %>
+    </select>
+    <button type="submit">Apply Filter</button>
+  </form>
+  <% if (selectedCupboard) { %>
+    <p>Showing <strong><%= totalItems %></strong> item(s) in <strong><%= reportCupboards[0] ? reportCupboards[0].label : 'unknown' %></strong>.</p>
+  <% } else { %>
+    <p>Showing <strong><%= totalItems %></strong> item(s) across <strong><%= totalCupboards %></strong> cupboard(s).</p>
+  <% } %>
+  <table>
+    <thead>
+      <tr>
+        <th>Cupboard</th>
+        <th>No</th>
+        <th>Model</th>
+        <th>Hostname</th>
+        <th>Type</th>
+        <th>Asset Tag</th>
+        <th>Serial Number</th>
+        <th>Entity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reportCupboards.forEach((cupboard) => { %>
+        <% cupboard.items.forEach((item) => { %>
+          <tr>
+            <td><%= cupboard.label %></td>
+            <td><%= item.no || '-' %></td>
+            <td><%= item.model || item.name || '-' %></td>
+            <td><%= item.hostname || '-' %></td>
+            <td><%= item.type || '-' %></td>
+            <td><%= item.assetTag || '-' %></td>
+            <td><%= item.serialNumber || '-' %></td>
+            <td><%= item.entity || '-' %></td>
+          </tr>
+        <% }); %>
+      <% }); %>
+    </tbody>
+  </table>
+  <div style="margin-top: 1rem;">
+    <a href="/cupboards/reports/csv<%= selectedCupboard ? '?cupboardId=' + encodeURIComponent(selectedCupboard) : '' %>">Download CSV</a>
+    <span style="margin-left: 1rem;"></span>
+    <a href="/cupboards">Back to list</a>
+  </div>
+</section>
+</file>
+
+<file path="views/cupboards/show.ejs">
+<section>
+  <h2><%= cupboard.label %></h2>
+  <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+    <a href="/cupboards/new">Add Item</a>
+  <% } %>
+  <% if (cupboard.items.length === 0) { %>
+    <p>No items in this cupboard yet.</p>
+  <% } else { %>
+    <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+      <form action="/cupboards/<%= cupboard.id %>/items/delete" method="post">
+        <button type="submit">Delete Selected</button>
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>No</th>
+              <th>Model</th>
+              <th>Hostname</th>
+              <th>Type</th>
+              <th>Asset Tag</th>
+              <th>Serial Number</th>
+              <th>Entity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% cupboard.items.forEach((item) => { %>
+              <tr class="<%= item.locked ? 'locked' : '' %>">
+                <td>
+                  <% if (!item.locked) { %>
+                    <input type="checkbox" name="selectedItemIds" value="<%= item.id %>" />
+                  <% } %>
+                </td>
+                <td><%= item.no || '-' %></td>
+                <td><%= item.model || item.name || '-' %></td>
+                <td><%= item.hostname || '-' %></td>
+                <td><%= item.type %></td>
+                <td><%= item.assetTag || '-' %></td>
+                <td><%= item.serialNumber || '-' %></td>
+                <td><%= item.entity || '-' %></td>
+                <td>
+                  <% if (item.locked) { %>
+                    Locked main item
+                  <% } else { %>
+                    <a href="/cupboards/<%= cupboard.id %>/items/<%= item.id %>/edit">Edit</a>
+                    <button type="submit" name="deleteItemId" value="<%= item.id %>" onclick="return confirm('Delete this item?');">Delete</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </form>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Model</th>
+            <th>Hostname</th>
+            <th>Type</th>
+            <th>Asset Tag</th>
+            <th>Serial Number</th>
+            <th>Entity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cupboard.items.forEach((item) => { %>
+            <tr class="<%= item.locked ? 'locked' : '' %>">
+              <td><%= item.no || '-' %></td>
+              <td><%= item.model || item.name || '-' %></td>
+              <td><%= item.hostname || '-' %></td>
+              <td><%= item.type %></td>
+              <td><%= item.assetTag || '-' %></td>
+              <td><%= item.serialNumber || '-' %></td>
+              <td><%= item.entity || '-' %></td>
+              <td><%= item.locked ? 'Locked main item' : '-' %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  <% } %>
+  <a href="/cupboards">Back to list</a>
+</section>
+</file>
+
+<file path="views/cupboards/upload.ejs">
+<section>
+  <h2>Upload CSV to Cupboard</h2>
+  <p>Upload a CSV file to add multiple items to a cupboard. The CSV should have columns: No, Model, Hostname, Type, Serial Number, Asset Tag, Entity.</p>
+
+  <form action="/cupboards/upload" method="post" enctype="multipart/form-data">
+    <label for="cupboardId">Select Cupboard:</label>
+    <select name="cupboardId" id="cupboardId" required>
+      <option value="">-- Choose Cupboard --</option>
+      <% cupboards.forEach((cupboard) => { %>
+        <option value="<%= cupboard.id %>"><%= cupboard.label %></option>
+      <% }); %>
+    </select>
+
+    <label for="csvFile">CSV File:</label>
+    <input type="file" name="csvFile" id="csvFile" accept=".csv" required>
+    <p class="note">Use this button to select a CSV file from your computer. If your CSV is stored in Google Drive, download it locally first or use a synced drive folder.</p>
+
+    <button type="submit">Upload and Add Items</button>
+  </form>
+
+  <h3>CSV Format Example:</h3>
+  <pre>
+No,Model,Hostname,Type,Serial Number,Asset Tag,Entity
+A-1,Peripherals Kit,PER-KIT-01,Peripherals,SN-PER-001,PER-001,IT
+B-1,Deployment Laptop,LAP-B1,Laptop,SN-LAP-101,LAP-101,Deployment
+  </pre>
+
+  <a href="/cupboards">Back to Cupboards</a>
+</section>
+</file>
+
+<file path="views/error.ejs">
+<section>
+  <h2><%= title || 'Error' %></h2>
+  <p><%= message || 'Something went wrong.' %></p>
+  <a href="/cupboards">Back to list</a>
+</section>
+</file>
+
+<file path="views/home.ejs">
+<section class="home-hero">
+  <div class="hero-box">
+    <h2>Welcome to Cupboard Inventory</h2>
+    <p>Track cupboards, manage stock, and get started with a clean, easy inventory workflow.</p>
+    <a href="/register" class="cta-button">Create Account Here</a>
+    <p class="alt-link">Already have an account? <a href="/login">Login</a></p>
+  </div>
+</section>
+</file>
+
+<file path="views/layout.ejs">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'Cupboard Inventory' %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <img src="/airasia-logo.svg" alt="AirAsia Logo" style="height: 50px;">
+      <h1 style="margin: 0;">Cupboard Inventory</h1>
+    </div>
+    <% if (currentUser && !isHomePage) { %>
+      <p>Signed in as <strong><%= currentUser.name %></strong> (<%= currentUser.role %>)</p>
+      <% if (currentUser.role === 'admin' || currentUser.role === 'superadmin') { %>
+        <a href="/cupboards/reports">Admin Report</a>
+        <a href="/cupboards/reports/csv" style="margin-left: 1rem">Export CSV</a>
+      <% } %>
+      <% if (currentUser.role === 'superadmin') { %>
+        <a href="/admin/users" style="margin-left: 1rem">User Management</a>
+      <% } %>
+      <form action="/logout" method="post" style="display:inline; margin-left: 1rem;">
+        <button type="submit">Logout</button>
+      </form>
+    <% } else if (!currentUser) { %>
+      <a href="/login">Login</a>
+    <% } %>
+  </header>
+
+  <main>
+    <%- body %>
+  </main>
+</body>
+</html>
+</file>
+
+<file path="views/login.ejs">
+<section>
+  <h2>Login</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/login" method="post">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <button type="submit">Login</button>
+  </form>
+</section>
+
+<section class="separator">
+  <p>Don’t have an account yet? <a href="/register">Create Account Here</a></p>
+</section>
+</file>
+
+<file path="views/register.ejs">
+<section>
+  <h2>Create Account</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/register" method="post">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <div>
+      <label for="name">Name (optional)</label>
+      <input type="text" id="name" name="name" />
+    </div>
+    <button type="submit">Create Account</button>
+  </form>
+</section>
+</file>
+
+</files>

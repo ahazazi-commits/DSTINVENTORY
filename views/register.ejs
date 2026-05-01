@@ -1,0 +1,21 @@
+<section>
+  <h2>Create Account</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/register" method="post">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <div>
+      <label for="name">Name (optional)</label>
+      <input type="text" id="name" name="name" />
+    </div>
+    <button type="submit">Create Account</button>
+  </form>
+</section>

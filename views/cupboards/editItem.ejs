@@ -1,0 +1,43 @@
+<section>
+  <h2>Edit Item in <%= cupboard.label %></h2>
+  <form action="/cupboards/<%= cupboard.id %>/items/<%= item.id %>?_method=PUT" method="post">
+    <div>
+      <label for="name">Item Name</label>
+      <input type="text" id="name" name="name" value="<%= item.name %>" required />
+    </div>
+    <div>
+      <label for="type">Item Type</label>
+      <select id="type" name="type" required>
+        <option value="Laptop" <%= item.type === 'Laptop' ? 'selected' : '' %>>Laptop</option>
+        <option value="Peripherals" <%= item.type === 'Peripherals' ? 'selected' : '' %>>Peripherals</option>
+        <option value="Other" <%= item.type === 'Other' ? 'selected' : '' %>>Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="no">No</label>
+      <input type="text" id="no" name="no" value="<%= item.no %>" />
+    </div>
+    <div>
+      <label for="model">Model</label>
+      <input type="text" id="model" name="model" value="<%= item.model %>" />
+    </div>
+    <div>
+      <label for="hostname">Hostname</label>
+      <input type="text" id="hostname" name="hostname" value="<%= item.hostname %>" />
+    </div>
+    <div>
+      <label for="entity">Entity</label>
+      <input type="text" id="entity" name="entity" value="<%= item.entity %>" />
+    </div>
+    <div>
+      <label for="assetTag">Asset Tag</label>
+      <input type="text" id="assetTag" name="assetTag" value="<%= item.assetTag %>" />
+    </div>
+    <div>
+      <label for="serialNumber">Serial Number</label>
+      <input type="text" id="serialNumber" name="serialNumber" value="<%= item.serialNumber %>" />
+    </div>
+    <button type="submit">Save Item</button>
+  </form>
+  <a href="/cupboards/<%= cupboard.id %>">Back to cupboard</a>
+</section>

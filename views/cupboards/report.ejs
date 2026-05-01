@@ -1,0 +1,53 @@
+<section>
+  <h2>Admin Inventory Report</h2>
+  <form action="/cupboards/reports" method="get" style="margin-bottom: 1rem;">
+    <label for="cupboardId">Filter by Cupboard:</label>
+    <select id="cupboardId" name="cupboardId">
+      <option value="">All Cupboards</option>
+      <% cupboards.forEach((cupboard) => { %>
+        <option value="<%= cupboard.id %>" <%= selectedCupboard === cupboard.id ? 'selected' : '' %>><%= cupboard.label %></option>
+      <% }); %>
+    </select>
+    <button type="submit">Apply Filter</button>
+  </form>
+  <% if (selectedCupboard) { %>
+    <p>Showing <strong><%= totalItems %></strong> item(s) in <strong><%= reportCupboards[0] ? reportCupboards[0].label : 'unknown' %></strong>.</p>
+  <% } else { %>
+    <p>Showing <strong><%= totalItems %></strong> item(s) across <strong><%= totalCupboards %></strong> cupboard(s).</p>
+  <% } %>
+  <table>
+    <thead>
+      <tr>
+        <th>Cupboard</th>
+        <th>No</th>
+        <th>Model</th>
+        <th>Hostname</th>
+        <th>Type</th>
+        <th>Asset Tag</th>
+        <th>Serial Number</th>
+        <th>Entity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reportCupboards.forEach((cupboard) => { %>
+        <% cupboard.items.forEach((item) => { %>
+          <tr>
+            <td><%= cupboard.label %></td>
+            <td><%= item.no || '-' %></td>
+            <td><%= item.model || item.name || '-' %></td>
+            <td><%= item.hostname || '-' %></td>
+            <td><%= item.type || '-' %></td>
+            <td><%= item.assetTag || '-' %></td>
+            <td><%= item.serialNumber || '-' %></td>
+            <td><%= item.entity || '-' %></td>
+          </tr>
+        <% }); %>
+      <% }); %>
+    </tbody>
+  </table>
+  <div style="margin-top: 1rem;">
+    <a href="/cupboards/reports/csv<%= selectedCupboard ? '?cupboardId=' + encodeURIComponent(selectedCupboard) : '' %>">Download CSV</a>
+    <span style="margin-left: 1rem;"></span>
+    <a href="/cupboards">Back to list</a>
+  </div>
+</section>

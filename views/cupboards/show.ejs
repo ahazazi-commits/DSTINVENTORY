@@ -1,0 +1,86 @@
+<section>
+  <h2><%= cupboard.label %></h2>
+  <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+    <a href="/cupboards/new">Add Item</a>
+  <% } %>
+  <% if (cupboard.items.length === 0) { %>
+    <p>No items in this cupboard yet.</p>
+  <% } else { %>
+    <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+      <form action="/cupboards/<%= cupboard.id %>/items/delete" method="post">
+        <button type="submit">Delete Selected</button>
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>No</th>
+              <th>Model</th>
+              <th>Hostname</th>
+              <th>Type</th>
+              <th>Asset Tag</th>
+              <th>Serial Number</th>
+              <th>Entity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% cupboard.items.forEach((item) => { %>
+              <tr class="<%= item.locked ? 'locked' : '' %>">
+                <td>
+                  <% if (!item.locked) { %>
+                    <input type="checkbox" name="selectedItemIds" value="<%= item.id %>" />
+                  <% } %>
+                </td>
+                <td><%= item.no || '-' %></td>
+                <td><%= item.model || item.name || '-' %></td>
+                <td><%= item.hostname || '-' %></td>
+                <td><%= item.type %></td>
+                <td><%= item.assetTag || '-' %></td>
+                <td><%= item.serialNumber || '-' %></td>
+                <td><%= item.entity || '-' %></td>
+                <td>
+                  <% if (item.locked) { %>
+                    Locked main item
+                  <% } else { %>
+                    <a href="/cupboards/<%= cupboard.id %>/items/<%= item.id %>/edit">Edit</a>
+                    <button type="submit" name="deleteItemId" value="<%= item.id %>" onclick="return confirm('Delete this item?');">Delete</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </form>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Model</th>
+            <th>Hostname</th>
+            <th>Type</th>
+            <th>Asset Tag</th>
+            <th>Serial Number</th>
+            <th>Entity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cupboard.items.forEach((item) => { %>
+            <tr class="<%= item.locked ? 'locked' : '' %>">
+              <td><%= item.no || '-' %></td>
+              <td><%= item.model || item.name || '-' %></td>
+              <td><%= item.hostname || '-' %></td>
+              <td><%= item.type %></td>
+              <td><%= item.assetTag || '-' %></td>
+              <td><%= item.serialNumber || '-' %></td>
+              <td><%= item.entity || '-' %></td>
+              <td><%= item.locked ? 'Locked main item' : '-' %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+  <% } %>
+  <a href="/cupboards">Back to list</a>
+</section>

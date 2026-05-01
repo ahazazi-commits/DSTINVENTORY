@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'Cupboard Inventory' %></title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header>
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <img src="/airasia-logo.svg" alt="AirAsia Logo" style="height: 50px;">
+      <h1 style="margin: 0;">Cupboard Inventory</h1>
+    </div>
+    <% if (currentUser && !isHomePage) { %>
+      <p>Signed in as <strong><%= currentUser.name %></strong> (<%= currentUser.role %>)</p>
+      <% if (currentUser.role === 'admin' || currentUser.role === 'superadmin') { %>
+        <a href="/cupboards/reports">Admin Report</a>
+        <a href="/cupboards/reports/csv" style="margin-left: 1rem">Export CSV</a>
+      <% } %>
+      <% if (currentUser.role === 'superadmin') { %>
+        <a href="/admin/users" style="margin-left: 1rem">User Management</a>
+      <% } %>
+      <form action="/logout" method="post" style="display:inline; margin-left: 1rem;">
+        <button type="submit">Logout</button>
+      </form>
+    <% } else if (!currentUser) { %>
+      <a href="/login">Login</a>
+    <% } %>
+  </header>
+
+  <main>
+    <%- body %>
+  </main>
+</body>
+</html>

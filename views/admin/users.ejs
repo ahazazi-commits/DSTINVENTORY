@@ -1,0 +1,44 @@
+<section>
+  <h2>User Management</h2>
+  <p>Total guest profiles: <strong><%= guestCount %></strong></p>
+  <p>Total admin users: <strong><%= adminCount %></strong></p>
+  <p>Total superadmin users: <strong><%= superAdminCount %></strong></p>
+  <a href="/admin/users/new">Add New User</a>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% users.forEach((user) => { %>
+        <tr>
+          <td><%= user.username %></td>
+          <td><%= user.name %></td>
+          <td><%= user.role %></td>
+          <td>
+            <a href="/admin/users/<%= user.username %>/edit">Edit</a>
+            <% if (user.role !== 'superadmin' && user.username !== currentUser.username) { %>
+              | <form action="/admin/users/<%= user.username %>?_method=DELETE" method="post" style="display:inline">
+                  <button type="submit" onclick="return confirm('Delete <%= user.username %>?');">Delete</button>
+                </form>
+            <% } %>
+            <% if (user.role === 'guest') { %>
+              | <form action="/admin/users/<%= user.username %>/promote" method="post" style="display:inline">
+                  <button type="submit">Promote to Admin</button>
+                </form>
+            <% } else if (user.role === 'admin') { %>
+              | <form action="/admin/users/<%= user.username %>/demote" method="post" style="display:inline">
+                  <button type="submit">Demote to Guest</button>
+                </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+</section>

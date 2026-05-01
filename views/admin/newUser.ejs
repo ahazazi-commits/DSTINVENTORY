@@ -1,0 +1,29 @@
+<section>
+  <h2>Create New User</h2>
+  <% if (error) { %>
+    <p class="error"><%= error %></p>
+  <% } %>
+  <form action="/admin/users" method="post">
+    <div>
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" required />
+    </div>
+    <div>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+    </div>
+    <div>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" />
+    </div>
+    <div>
+      <label for="role">Role</label>
+      <select id="role" name="role">
+        <option value="guest" selected>Guest</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <button type="submit">Create User</button>
+  </form>
+  <a href="/admin/users">Back to user list</a>
+</section>

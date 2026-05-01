@@ -1,0 +1,118 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: #f2f2f2;
+}
+header {
+  padding: 15px 20px;
+  background: #D72828;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+header h1 {
+  margin: 0 0 10px;
+}
+main {
+  padding: 20px;
+}
+section {
+  background: white;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.home-hero {
+  min-height: calc(100vh - 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #D72828 0%, #F74444 100%);
+  color: white;
+  padding: 40px;
+}
+.hero-box {
+  max-width: 720px;
+  width: 100%;
+  background: rgba(255,255,255,0.12);
+  border-radius: 20px;
+  padding: 38px;
+  text-align: center;
+  box-shadow: 0 18px 36px rgba(0,0,0,0.18);
+}
+.home-hero h2 {
+  font-size: 3rem;
+  margin-bottom: 18px;
+  letter-spacing: -0.03em;
+}
+.home-hero p {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+.cta-button {
+  display: inline-block;
+  background: #fff;
+  color: #D72828;
+  padding: 14px 30px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: bold;
+  box-shadow: 0 14px 20px rgba(0,0,0,0.16);
+}
+.cta-button:hover {
+  transform: translateY(-1px);
+}
+.alt-link {
+  margin-top: 18px;
+  font-size: 0.95rem;
+}
+.alt-link a {
+  color: #fff;
+  text-decoration: underline;
+}
+form div {
+  margin-bottom: 12px;
+}
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+button {
+  background: #D72828;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover {
+  background: #B01F1F;
+}
+.notice {
+  background: #FFE5E5;
+  border-left: 4px solid #D72828;
+  padding: 10px;
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+th {
+  background: #D72828;
+  color: white;
+}
+.error {
+  color: #cc0000;
+}
