@@ -1,4 +1,5 @@
-# Cupboard Inventory System
+
+# DSTINVENTORY
 
 A simple MVC inventory app for six cupboards labeled A-F.
 
@@ -29,3 +30,6 @@ Mouse,Peripherals,PER-001,SN-PER-001
 - `views/`: EJS templates for layout and pages
 - `public/styles.css`: UI styles
 - `package.json`: dependencies and startup scripts
+
+# DSTINVENTORY
+This project is a Cupboard Inventory System built using the Node.js Express MVC (Model-View-Controller) architecture. It is designed to track assets across six specific cupboards (labeled A-F) and features a role-based access control system.
