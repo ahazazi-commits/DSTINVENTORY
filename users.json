@@ -28,5 +28,11 @@
     "password": "Gloryglorym@nutd04",
     "role": "guest",
     "name": "Kugan P"
+  },
+  {
+    "username": "zepar",
+    "password": "azpar",
+    "role": "admin",
+    "name": "zepar"
   }
 ]
